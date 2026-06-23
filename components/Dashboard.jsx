@@ -378,6 +378,9 @@ function ProductSection({ kind, label, p }) {
                 <p className="text-[13px] text-muted">{it.note}</p>
                 <div className="flex gap-2 flex-wrap mt-3 items-center">
                   <span className="text-[11.5px] bg-card2 border border-line px-2.5 py-[3px] rounded-md text-muted">{it.cat}</span>
+                  {it.price && (
+                    <span className="text-xs font-extrabold text-accent2 bg-[rgba(34,211,238,0.12)] px-2.5 py-[3px] rounded-md">{it.price}</span>
+                  )}
                   {it.growth && (
                     <span className="text-xs font-extrabold text-[#6fe0ac] bg-[rgba(90,214,160,0.12)] px-2.5 py-[3px] rounded-md">{it.growth}</span>
                   )}

@@ -41,13 +41,13 @@ const INSTRUCTION = `Research the current trending videos and trending products 
     "tiktokShop": {
       "headline": "<one headline stat>",
       "categories": [ { "name": "<category>", "share": 30 } ],
-      "items": [ { "rank": 1, "name": "<product>", "cat": "<category>", "note": "<1 sentence>" } ],
+      "items": [ { "rank": 1, "name": "<SPECIFIC product incl. brand — e.g. 'Laneige Lip Sleeping Mask'>", "cat": "<category>", "price": "<approx local price, e.g. '₱650' / 'Rp89.000' / 'RM45'>", "note": "<what it is + why it is going viral right now>" } ],
       "insight": "<one insight sentence>"
     },
     "shopee": {
       "headline": "<one headline stat>",
       "categories": [ { "name": "<category>", "share": 23 } ],
-      "items": [ { "rank": 1, "name": "<product>", "cat": "<category>", "growth": "<e.g. +120% YoY or Top seller>", "note": "<1 sentence>" } ],
+      "items": [ { "rank": 1, "name": "<SPECIFIC product incl. brand/model — e.g. 'Xiaomi Smart Band 9'>", "cat": "<category>", "price": "<approx local price>", "growth": "<e.g. +120% YoY or Top seller>", "note": "<what it is + why it is going viral right now>" } ],
       "insight": "<one insight sentence>"
     }
   },
@@ -56,7 +56,8 @@ const INSTRUCTION = `Research the current trending videos and trending products 
 
 Requirements:
 - Be fast and efficient: use AT MOST 4 web searches total, batching related topics into broad queries (e.g. one search for SEA TikTok/YouTube trends, one for trending products). Do not over-search.
-- Provide about 5 tiktok.sounds, 4 tiktok.formats, 4 tiktok.hashtags, 6 youtube.items, 3 facebook.items, 4 tiktokShop.items, 6 shopee.items, and 4 sources.
+- Provide about 5 tiktok.sounds, 4 tiktok.formats, 4 tiktok.hashtags, 6 youtube.items, 3 facebook.items, 5 tiktokShop.items, 6 shopee.items, and 4 sources.
+- PRODUCTS MUST BE SPECIFIC, NAMED, CURRENTLY-VIRAL ITEMS: include the brand and exact product name (e.g. "COSRX Advanced Snail 96 Mucin Essence", not "Korean skincare"). For each, give an approximate price in the local currency (price field) and make the note explain WHY it is trending right now (a viral video/creator, a deal, a feature). The "categories" arrays stay as category-level shares; only the "items" need to be specific products.
 - Each "categories" array's "share" values MUST sum to exactly 100.
 - "mix" gaming+music+other MUST sum to 100.
 - For youtube.items prefer real watch URLs like https://youtu.be/VIDEOID or https://www.youtube.com/watch?v=VIDEOID so thumbnails work; a youtube.com/results?search_query=... URL is an acceptable fallback.
