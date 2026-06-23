@@ -10,7 +10,8 @@ export const runtime = "nodejs";
 export const maxDuration = 60; // web search + generation can take a while
 export const dynamic = "force-dynamic";
 
-const MODEL = "claude-sonnet-4-6";
+// Haiku keeps the whole search + generate cycle inside the serverless time limit.
+const MODEL = "claude-haiku-4-5-20251001";
 
 const SYSTEM = `You are a trends research assistant for a Southeast Asia social-media and e-commerce dashboard.
 Use web search to gather the most current information you can for THIS WEEK across Indonesia, the Philippines, Vietnam, Thailand, Malaysia and Singapore.
@@ -54,7 +55,8 @@ const INSTRUCTION = `Research the current trending videos and trending products 
 }
 
 Requirements:
-- Provide about 6 tiktok.sounds, 5 tiktok.formats, 5 tiktok.hashtags, 8 youtube.items, 4 facebook.items, 5 tiktokShop.items, 8 shopee.items, and 5-6 sources.
+- Be fast and efficient: use AT MOST 4 web searches total, batching related topics into broad queries (e.g. one search for SEA TikTok/YouTube trends, one for trending products). Do not over-search.
+- Provide about 5 tiktok.sounds, 4 tiktok.formats, 4 tiktok.hashtags, 6 youtube.items, 3 facebook.items, 4 tiktokShop.items, 6 shopee.items, and 4 sources.
 - Each "categories" array's "share" values MUST sum to exactly 100.
 - "mix" gaming+music+other MUST sum to 100.
 - For youtube.items prefer real watch URLs like https://youtu.be/VIDEOID or https://www.youtube.com/watch?v=VIDEOID so thumbnails work; a youtube.com/results?search_query=... URL is an acceptable fallback.
@@ -64,7 +66,7 @@ const TOOLS = [
   {
     type: "web_search_20250305",
     name: "web_search",
-    max_uses: 6,
+    max_uses: 4,
     // Region focus is driven by the prompt; the web_search tool's user_location
     // only supports certain country codes (SG is rejected), so we omit it.
   },
