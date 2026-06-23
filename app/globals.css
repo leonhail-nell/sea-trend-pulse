@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0b0d14;
+  --accent: #7c5cff;
+  --accent2: #22d3ee;
+}
+
+html, body {
+  background: var(--bg);
+  color: #eef1f8;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(124, 92, 255, 0.18), transparent 60%),
+    radial-gradient(900px 500px at 0% 0%, rgba(34, 211, 238, 0.12), transparent 55%),
+    var(--bg);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .logo-orb {
+    background: conic-gradient(from 200deg, #ff2d55, #7c5cff, #22d3ee, #ee4d2d, #ff2d55);
+    box-shadow: 0 8px 30px rgba(124, 92, 255, 0.45);
+  }
+  .surface {
+    background: linear-gradient(180deg, #161a28, #11141f);
+  }
+  .surface2 {
+    background: linear-gradient(180deg, #1c2133, #11141f);
+  }
+  .card-hover {
+    transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+  }
+  .card-hover:hover {
+    transform: translateY(-3px);
+    border-color: rgba(124, 92, 255, 0.5);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* heat badges */
+.heat-Exploding { background: rgba(255, 45, 122, 0.18); color: #ff5e9a; }
+.heat-Rising    { background: rgba(255, 200, 61, 0.16); color: #ffcf5c; }
+.heat-Hot       { background: rgba(255, 107, 61, 0.16); color: #ff8a5c; }
+.heat-Steady    { background: rgba(90, 214, 160, 0.16); color: #6fe0ac; }
