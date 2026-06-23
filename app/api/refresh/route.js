@@ -65,7 +65,8 @@ const TOOLS = [
     type: "web_search_20250305",
     name: "web_search",
     max_uses: 6,
-    user_location: { type: "approximate", country: "SG", timezone: "Asia/Singapore" },
+    // Region focus is driven by the prompt; the web_search tool's user_location
+    // only supports certain country codes (SG is rejected), so we omit it.
   },
 ];
 
@@ -100,6 +101,20 @@ export async function GET(req) {
       return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
     }
   }
+  // Diagnostic: /api/refresh?debug=1 reports which env vars the live function sees
+  // (booleans only — never the values). Safe to leave in; remove later if you like.
+  if (new URL(req.url).searchParams.get("debug") === "1") {
+    return Response.json({
+      ok: true,
+      debug: {
+        vercelEnv: process.env.VERCEL_ENV || null,
+        hasAnthropicKey: !!process.env.ANTHROPIC_API_KEY,
+        hasBlobToken: !!process.env.BLOB_READ_WRITE_TOKEN,
+        hasCronSecret: !!process.env.CRON_SECRET,
+      },
+    });
+  }
+
   if (!process.env.ANTHROPIC_API_KEY) {
     return Response.json({ ok: false, error: "ANTHROPIC_API_KEY is not set" }, { status: 500 });
   }
