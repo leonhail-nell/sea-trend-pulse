@@ -1,6 +1,11 @@
 import Dashboard from "../components/Dashboard";
-import { trendData } from "../lib/trendData";
+import { getTrends } from "../lib/getTrends";
 
-export default function Page() {
-  return <Dashboard data={trendData} />;
+// Regenerate the page at most once an hour, so a fresh weekly refresh
+// (written to Blob by /api/refresh) shows up without a redeploy.
+export const revalidate = 3600;
+
+export default async function Page() {
+  const data = await getTrends();
+  return <Dashboard data={data} />;
 }
