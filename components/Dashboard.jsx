@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 
 const PALETTE = ["#7c5cff", "#22d3ee", "#ff2d7a", "#ffc83d", "#5ad6a0", "#ff8a5c"];
@@ -54,8 +54,11 @@ function Rank({ n }) {
 }
 
 function Donut({ data }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   return (
     <div className="h-[230px] w-full">
+      {ready && (
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
           <Pie data={data} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="100%" paddingAngle={2} stroke="#0b0d14" strokeWidth={3}>
@@ -69,6 +72,7 @@ function Donut({ data }) {
           />
         </PieChart>
       </ResponsiveContainer>
+      )}
     </div>
   );
 }
