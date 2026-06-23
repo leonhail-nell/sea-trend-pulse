@@ -4,6 +4,14 @@ import { useState, useEffect } from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 
 const PALETTE = ["#7c5cff", "#22d3ee", "#ff2d7a", "#ffc83d", "#5ad6a0", "#ff8a5c"];
+const GRADIENTS = [
+  "linear-gradient(135deg,#7c5cff,#22d3ee)",
+  "linear-gradient(135deg,#ff2d7a,#ff8a5c)",
+  "linear-gradient(135deg,#22d3ee,#5ad6a0)",
+  "linear-gradient(135deg,#ffc83d,#ff8a5c)",
+  "linear-gradient(135deg,#7c5cff,#ff2d7a)",
+  "linear-gradient(135deg,#5ad6a0,#22d3ee)",
+];
 
 const BADGE = {
   tiktok: "bg-[rgba(255,45,85,0.16)] text-[#ff6b8a] border border-[rgba(255,45,85,0.35)]",
@@ -24,6 +32,34 @@ function formatDate(iso) {
   return `${months[+mo - 1]} ${+d}, ${y} · ${hh}:${min} ${ampm} GMT+8`;
 }
 
+// Real YouTube thumbnail from a watch/short URL; null for search links.
+function ytThumb(url) {
+  const m = /(?:youtu\.be\/|[?&]v=)([\w-]{11})/.exec(url || "");
+  return m ? `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` : null;
+}
+
+function productEmoji(cat) {
+  const c = (cat || "").toLowerCase();
+  if (c.includes("beauty") || c.includes("skincare")) return "💄";
+  if (c.includes("fashion")) return "👗";
+  if (c.includes("smart home")) return "📷";
+  if (c.includes("applianc")) return "🍳";
+  if (c.includes("electronic")) return "🎧";
+  if (c.includes("health")) return "💊";
+  if (c.includes("toy")) return "🤖";
+  if (c.includes("sustain")) return "♻️";
+  return "🛍️";
+}
+
+function fbEmoji(cat) {
+  const c = (cat || "").toLowerCase();
+  if (c.includes("sport")) return "⚽";
+  if (c.includes("commerce") || c.includes("market")) return "🛒";
+  if (c.includes("reel")) return "🎞️";
+  if (c.includes("group")) return "👥";
+  return "📘";
+}
+
 function Badge({ kind, children }) {
   return (
     <span className={`text-[11px] font-extrabold tracking-wide px-2.5 py-1 rounded-md uppercase ${BADGE[kind]}`}>
@@ -41,10 +77,34 @@ function PanelHead({ kind, label, title }) {
   );
 }
 
-function Card({ children }) {
+// Image / art tile at the top of a card. Shows a real image when `img` is set,
+// otherwise a category gradient with an emoji. If the image fails to load it
+// falls back to the gradient + emoji underneath.
+function Media({ img, emoji, seed = 0, tall = false }) {
   return (
-    <div className="surface card-hover relative overflow-hidden rounded-2xl border border-line p-4">
-      {children}
+    <div
+      className={`relative w-full ${tall ? "h-32" : "h-28"} grid place-items-center overflow-hidden`}
+      style={{ background: GRADIENTS[seed % GRADIENTS.length] }}
+    >
+      <span className="text-[40px]" style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,.4))" }}>{emoji}</span>
+      {img && (
+        <img
+          src={img}
+          alt=""
+          loading="lazy"
+          onError={(e) => { e.currentTarget.style.display = "none"; }}
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      )}
+    </div>
+  );
+}
+
+function MediaCard({ media, children }) {
+  return (
+    <div className="surface card-hover relative overflow-hidden rounded-2xl border border-line">
+      {media}
+      <div className="p-4 relative">{children}</div>
     </div>
   );
 }
@@ -59,19 +119,21 @@ function Donut({ data }) {
   return (
     <div className="h-[230px] w-full">
       {ready && (
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <Pie data={data} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="100%" paddingAngle={2} stroke="#0b0d14" strokeWidth={3}>
-            {data.map((_, i) => (
-              <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
-            ))}
-          </Pie>
-          <Tooltip
-            contentStyle={{ background: "#11141f", border: "1px solid #262c40", borderRadius: 10, color: "#eef1f8", fontSize: 13 }}
-            formatter={(v, n) => [`${v}%`, n]}
-          />
-        </PieChart>
-      </ResponsiveContainer>
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie data={data} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="100%" paddingAngle={2} stroke="#0b0d14" strokeWidth={3}>
+              {data.map((_, i) => (
+                <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
+              ))}
+            </Pie>
+            <Tooltip
+              contentStyle={{ background: "#11141f", border: "1px solid #262c40", borderRadius: 10, fontSize: 13 }}
+              itemStyle={{ color: "#eef1f8" }}
+              labelStyle={{ color: "#9aa3bd" }}
+              formatter={(v, n) => [`${v}%`, n]}
+            />
+          </PieChart>
+        </ResponsiveContainer>
       )}
     </div>
   );
@@ -138,7 +200,7 @@ export default function Dashboard({ data }) {
             Updated <b className="text-ink font-semibold">{formatDate(data.meta.lastUpdated)}</b>
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-card border border-line px-3 py-[7px] text-[13px] text-muted">
-            🔄 Auto-refreshed on a schedule
+            🔄 Auto-refreshed weekly
           </span>
         </div>
       </header>
@@ -174,9 +236,9 @@ export default function Dashboard({ data }) {
           {showV("tiktok") && (
             <section className="my-7">
               <PanelHead kind="tiktok" label="TikTok" title="Trending sounds" />
-              <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(290px,1fr))]">
+              <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]">
                 {tt.sounds.map((s) => (
-                  <Card key={s.rank}>
+                  <MediaCard key={s.rank} media={<Media emoji="🎵" seed={s.rank} />}>
                     <Rank n={s.rank} />
                     <h3 className="text-[15.5px] font-bold leading-snug pr-7 mb-1.5">{s.title}</h3>
                     <div className="text-xs text-accent2 font-semibold mb-2">{s.tag}</div>
@@ -184,18 +246,18 @@ export default function Dashboard({ data }) {
                     <div className="mt-3">
                       <span className={`text-[11px] font-extrabold px-2.5 py-1 rounded-md uppercase tracking-wide heat-${s.heat}`}>{s.heat}</span>
                     </div>
-                  </Card>
+                  </MediaCard>
                 ))}
               </div>
 
               <div className="text-xs uppercase tracking-[1px] text-muted2 font-bold mt-6 mb-2.5">Viral formats</div>
-              <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(290px,1fr))]">
+              <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]">
                 {tt.formats.map((f, i) => (
-                  <Card key={i}>
+                  <MediaCard key={i} media={<Media emoji="🎬" seed={i + 2} />}>
                     <h3 className="text-[15.5px] font-bold leading-snug mb-1.5">{f.title}</h3>
                     <p className="text-[13px] text-muted">{f.note}</p>
                     <div className="mt-3"><span className="text-xs font-bold text-accent2">{f.metric}</span></div>
-                  </Card>
+                  </MediaCard>
                 ))}
               </div>
 
@@ -229,9 +291,9 @@ export default function Dashboard({ data }) {
                     { name: "Other", value: yt.mix.other },
                   ]} />
                 </div>
-                <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
+                <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
                   {yt.items.map((v) => (
-                    <Card key={v.rank}>
+                    <MediaCard key={v.rank} media={<Media tall img={ytThumb(v.url)} emoji="▶️" seed={v.rank} />}>
                       <Rank n={v.rank} />
                       <h3 className="text-[15.5px] font-bold leading-snug pr-7 mb-1.5">{v.title}</h3>
                       <p className="text-[13px] text-muted">{v.channel}</p>
@@ -241,7 +303,7 @@ export default function Dashboard({ data }) {
                           <a className="text-[#8fb6ff] text-[12.5px] font-semibold hover:underline" href={v.url} target="_blank" rel="noopener noreferrer">Watch ↗</a>
                         )}
                       </div>
-                    </Card>
+                    </MediaCard>
                   ))}
                 </div>
               </div>
@@ -252,13 +314,13 @@ export default function Dashboard({ data }) {
           {showV("facebook") && (
             <section className="my-7">
               <PanelHead kind="facebook" label="Facebook" title="What's circulating" />
-              <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(290px,1fr))]">
+              <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]">
                 {fb.items.map((f, i) => (
-                  <Card key={i}>
+                  <MediaCard key={i} media={<Media emoji={fbEmoji(f.cat)} seed={i + 1} />}>
                     <h3 className="text-[15.5px] font-bold leading-snug mb-1.5">{f.title}</h3>
                     <p className="text-[13px] text-muted">{f.note}</p>
                     <div className="mt-3"><span className="text-[11.5px] bg-card2 border border-line px-2.5 py-[3px] rounded-md text-muted">{f.cat}</span></div>
-                  </Card>
+                  </MediaCard>
                 ))}
               </div>
               <p className="text-muted text-sm mt-3">{fb.note}</p>
@@ -308,9 +370,9 @@ function ProductSection({ kind, label, p }) {
           <Legend suffix="%" items={p.categories.map((c) => ({ name: c.name, value: c.share }))} />
         </div>
         <div>
-          <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
+          <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
             {p.items.map((it) => (
-              <Card key={it.rank}>
+              <MediaCard key={it.rank} media={<Media emoji={productEmoji(it.cat)} seed={it.rank} />}>
                 <Rank n={it.rank} />
                 <h3 className="text-[15.5px] font-bold leading-snug pr-7 mb-1.5">{it.name}</h3>
                 <p className="text-[13px] text-muted">{it.note}</p>
@@ -320,7 +382,7 @@ function ProductSection({ kind, label, p }) {
                     <span className="text-xs font-extrabold text-[#6fe0ac] bg-[rgba(90,214,160,0.12)] px-2.5 py-[3px] rounded-md">{it.growth}</span>
                   )}
                 </div>
-              </Card>
+              </MediaCard>
             ))}
           </div>
           <div className="bg-[rgba(124,92,255,0.09)] border border-[rgba(124,92,255,0.28)] rounded-xl p-3.5 text-[13.5px] text-ink mt-4 flex gap-2.5">
